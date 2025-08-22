@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>API Load Testing Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2><i class="fas fa-tachometer-alt"></i> Load Testing</h2>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li class="nav-item active" data-panel="load-test">
+              <a href="#load-test"
+                ><i class="fas fa-chart-line"></i> <span>Load Test</span></a
+              >
+            </li>
+            <li class="nav-item" data-panel="test-results">
+              <a href="#test-results"
+                ><i class="fas fa-chart-bar"></i> <span>Test Results</span></a
+              >
+            </li>
+            <li class="nav-item" data-panel="history">
+              <a href="#history"
+                ><i class="fas fa-history"></i> <span>History</span></a
+              >
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="top-header">
+          <div class="header-left">
+            <button class="sidebar-toggle" data-action="toggle-sidebar">
+              <i class="fas fa-bars"></i>
+            </button>
+            <h1>API Load Testing Dashboard</h1>
+          </div>
+          <div class="header-right">
+            <div class="status-indicator">
+              <span class="status-dot"></span>
+              <span class="status-text">Ready</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="panel-container">
+          <div class="panel active" id="load-test-panel">
+            <div class="panel-header">
+              <h2><i class="fas fa-rocket"></i> Load Test Configuration</h2>
+              <p>Configure and run load tests using autocannon</p>
+            </div>
+
+            <div class="panel-content">
+              <form class="test-form" id="loadTestForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="url">Target API URL *</label>
+                    <input
+                      type="url"
+                      id="url"
+                      name="url"
+                      class="form-control"
+                      placeholder="https://api.example.com/endpoint"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="method">HTTP Method *</label>
+                    <select
+                      id="method"
+                      name="method"
+                      class="form-control"
+                      required
+                    >
+                      <option value="GET">GET</option>
+                      <option value="POST">POST</option>
+                      <option value="PUT">PUT</option>
+                      <option value="DELETE">DELETE</option>
+                      <option value="PATCH">PATCH</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="testType">Test Type</label>
+                    <select id="testType" name="testType" class="form-control">
+                      <option value="smoke">
+                        Smoke Test (5 connections, 10s)
+                      </option>
+                      <option value="load" selected>
+                        Load Test (200 connections, 5m)
+                      </option>
+                      <option value="stress">
+                        Stress Test (1000 connections, 2m)
+                      </option>
+                      <option value="spike">
+                        Spike Test (500 connections, 1m)
+                      </option>
+                      <option value="soak">
+                        Soak Test (100 connections, 2h)
+                      </option>
+                      <option value="custom">Custom</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="customConnections">Custom Connections</label>
+                    <input
+                      type="number"
+                      id="customConnections"
+                      name="customConnections"
+                      class="form-control"
+                      placeholder="200"
+                      min="1"
+                      max="10000"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="customDuration"
+                      >Custom Duration (seconds)</label
+                    >
+                    <input
+                      type="number"
+                      id="customDuration"
+                      name="customDuration"
+                      class="form-control"
+                      placeholder="300"
+                      min="1"
+                      max="7200"
+                    />
+                  </div>
+                </div>
+
+                <div class="section">
+                  <h3><i class="fas fa-headers"></i> Headers</h3>
+                  <div id="headers-container">
+                    <div class="header-row">
+                      <input
+                        type="text"
+                        class="form-control header-key"
+                        placeholder="Header Key"
+                        value="Content-Type"
+                      />
+                      <input
+                        type="text"
+                        class="form-control header-value"
+                        placeholder="Header Value"
+                        value="application/json"
+                      />
+                      <button
+                        type="button"
+                        class="btn btn-remove"
+                        data-action="remove-header"
+                      >
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-action="add-header"
+                  >
+                    <i class="fas fa-plus"></i> Add Header
+                  </button>
+                </div>
+
+                <div class="section" id="body-section" style="display: none">
+                  <h3><i class="fas fa-file-code"></i> Request Body (JSON)</h3>
+                  <textarea
+                    id="body"
+                    name="body"
+                    class="form-control"
+                    rows="6"
+                    placeholder='{"key": "value"}'
+                  ></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" id="startTest">
+                    <i class="fas fa-play"></i> Start Load Test
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    id="stopTest"
+                    style="display: none"
+                  >
+                    <i class="fas fa-stop"></i> Stop Test
+                  </button>
+                </div>
+              </form>
+
+              <div
+                class="test-progress"
+                id="testProgress"
+                style="display: none"
+              >
+                <h3><i class="fas fa-chart-line"></i> Test Progress</h3>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-stats">
+                  <span
+                    ><i class="fas fa-users"></i>
+                    <span id="currentConnections">0</span> connections</span
+                  >
+                  <span
+                    ><i class="fas fa-exchange-alt"></i>
+                    <span id="currentRequests">0</span> requests</span
+                  >
+                  <span
+                    ><i class="fas fa-tachometer-alt"></i>
+                    <span id="currentRPS">0</span> RPS</span
+                  >
+                  <span
+                    ><i class="fas fa-clock"></i>
+                    <span id="currentLatency">0</span>ms avg</span
+                  >
+                  <span
+                    ><i class="fas fa-exclamation-triangle"></i>
+                    <span id="currentErrors">0</span> errors</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="test-results-panel">
+            <div class="panel-header">
+              <h2><i class="fas fa-chart-bar"></i> Test Results</h2>
+              <p>Detailed results from your load tests</p>
+            </div>
+
+            <div class="panel-content">
+              <div id="resultsContent" style="display: none">
+                <div class="results-summary">
+                  <div class="summary-card">
+                    <h3>Test Type</h3>
+                    <div class="summary-value" id="resultTestType">-</div>
+                  </div>
+                  <div class="summary-card">
+                    <h3>Total Requests</h3>
+                    <div class="summary-value" id="resultTotalRequests">-</div>
+                  </div>
+                  <div class="summary-card">
+                    <h3>Avg RPS</h3>
+                    <div class="summary-value" id="resultAvgRPS">-</div>
+                  </div>
+                  <div class="summary-card">
+                    <h3>Avg Latency</h3>
+                    <div class="summary-value" id="resultAvgLatency">-</div>
+                  </div>
+                  <div class="summary-card">
+                    <h3>Errors</h3>
+                    <div class="summary-value" id="resultErrors">-</div>
+                  </div>
+                  <div class="summary-card">
+                    <h3>Duration</h3>
+                    <div class="summary-value" id="resultDuration">-</div>
+                  </div>
+                </div>
+
+                <div class="results-charts">
+                  <div class="chart-container">
+                    <h3>Latency Percentiles</h3>
+                    <canvas id="latencyChart" width="400" height="200"></canvas>
+                  </div>
+                  <div class="chart-container">
+                    <h3>Throughput Over Time</h3>
+                    <canvas
+                      id="throughputChart"
+                      width="400"
+                      height="200"
+                    ></canvas>
+                  </div>
+                </div>
+
+                <div class="results-table">
+                  <h3>Detailed Metrics</h3>
+                  <table class="results-table-content">
+                    <thead>
+                      <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                        <th>Description</th>
+                      </tr>
+                    </thead>
+                    <tbody id="resultsTableBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="response-actions">
+                  <button class="btn btn-primary" data-action="export-json">
+                    <i class="fas fa-download"></i> Export JSON
+                  </button>
+                  <button class="btn btn-secondary" data-action="export-csv">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                  </button>
+                </div>
+              </div>
+
+              <div id="noResults" class="no-history">
+                <i class="fas fa-chart-bar fa-3x"></i>
+                <p>No test results yet. Run a load test to see results here.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="history-panel">
+            <div class="panel-header">
+              <h2><i class="fas fa-history"></i> Test History</h2>
+              <p>Previous load test results</p>
+            </div>
+
+            <div class="panel-content">
+              <div class="history-filters">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="historySearch"
+                  placeholder="Search tests..."
+                />
+                <select class="form-control" id="historyFilter">
+                  <option value="">All Test Types</option>
+                  <option value="smoke">Smoke</option>
+                  <option value="load">Load</option>
+                  <option value="stress">Stress</option>
+                  <option value="spike">Spike</option>
+                  <option value="soak">Soak</option>
+                </select>
+                <button
+                  class="btn btn-secondary"
+                  data-action="clear-history-filters"
+                >
+                  <i class="fas fa-times"></i> Clear
+                </button>
+              </div>
+
+              <div id="historyContainer">
+                <div class="no-history">
+                  <i class="fas fa-history fa-3x"></i>
+                  <p>
+                    No test history yet. Run your first load test to get
+                    started.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div id="notification" class="notification" style="display: none"></div>
+    <script src="/js/dashboard.js"></script>
+  </body>
+</html>
